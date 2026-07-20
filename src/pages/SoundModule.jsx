@@ -15,6 +15,7 @@ export default function SoundModule() {
   const [bouncing, setBouncing] = useState(null);
   // Track sound error per animal id
   const [errors, setErrors] = useState({});
+  const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
 
   function handleCardClick(animal) {
@@ -34,10 +35,22 @@ export default function SoundModule() {
     const audio = new Audio(animal.soundFile);
     audioRef.current = audio;
 
+    setIsPlaying(true);
+    audio.addEventListener('ended', () => setIsPlaying(false));
+
     audio.play().catch(() => {
       // MP3 file not found or browser blocked autoplay
+      setIsPlaying(false);
       setErrors((prev) => ({ ...prev, [animal.id]: true }));
     });
+  }
+
+  function handleStopSound() {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      setIsPlaying(false);
+    }
   }
 
   return (
@@ -45,7 +58,21 @@ export default function SoundModule() {
       <LangButton />
       <div className="container">
         {/* Navigation */}
-        <BackButton />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <BackButton />
+          <button 
+            className="stop-btn" 
+            onClick={handleStopSound}
+            disabled={!isPlaying}
+            style={{ 
+              opacity: isPlaying ? 1 : 0.5, 
+              cursor: isPlaying ? 'pointer' : 'not-allowed',
+              filter: isPlaying ? 'none' : 'grayscale(100%)'
+            }}
+          >
+            ⏹ {t("stopSound") || "Detener"}
+          </button>
+        </div>
 
         {/* Header */}
         <header className="module-header">

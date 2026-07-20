@@ -30,6 +30,13 @@ export default function Home() {
       titleKey: "videos",
       descKey: "videosDesc",
     },
+    {
+      id: "pronunciation",
+      to: "/pronunciation",
+      icon: "🗣️",
+      titleKey: "pronunciation",
+      descKey: "pronunciationDesc",
+    },
   ];
 
   return (
